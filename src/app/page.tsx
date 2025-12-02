@@ -1,65 +1,77 @@
-import Image from "next/image";
+"use client";
+
+import { useFormStore } from "@/store/useFormStore";
+import Step1_PersonalForm from "@/components/Forms/Step1_PersonalForm";
+import Step2_AddressForm from "@/components/Forms/Step2_AddressForm";
+import Step3_ParentForm from "@/components/Forms/Step3_ParentForm";
+import Step4_AcademicForm from "@/components/Forms/Step4_AcademicForm";
+import Step5_FinancialExtraForm from "@/components/Forms/Step5_FinancialExtraForm";
+import Step6_DeclarationForm from "@/components/Forms/Step6_DeclarationForm";
+import { Button } from "@/components/ui/Button";
 
 export default function Home() {
+  const { step, nextStep, prevStep } = useFormStore();
+
+  const renderStep = () => {
+    switch (step) {
+      case 1:
+        return <Step1_PersonalForm />;
+      case 2:
+        return <Step2_AddressForm />;
+      case 3:
+        return <Step3_ParentForm />;
+      case 4:
+        return <Step4_AcademicForm />;
+      case 5:
+        return <Step5_FinancialExtraForm />;
+      case 6:
+        return <Step6_DeclarationForm />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-4xl mx-auto bg-white shadow-lg rounded-lg p-8">
+        <h1 className="text-3xl font-bold text-center mb-8">
+          Student Admission Form
+        </h1>
+
+        {/* Progress Bar */}
+        <div className="flex justify-between mb-10">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div
+              key={i}
+              className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold ${
+                step >= i ? "bg-blue-600 text-white" : "bg-gray-300 text-gray-600"
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {i}
+            </div>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mb-8">{renderStep()}</div>
+
+        <div className="flex justify-between">
+          {step > 1 && (
+            <Button type="button" onClick={prevStep} variant="outline">
+              Previous
+            </Button>
+          )}
+          {step < 6 && (
+            <Button type="submit" form={`step-${step}-form`} className="ml-auto">
+              Next
+            </Button>
+          )}
+          {step === 6 && (
+            <Button type="submit" form="step-6-form" className="ml-auto">
+              Submit Application
+            </Button>
+          )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
