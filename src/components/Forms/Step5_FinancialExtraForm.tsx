@@ -11,6 +11,8 @@ import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { Button } from "../ui/Button";
 import { useState } from "react";
+import { toast } from "sonner";
+
 
 const combinedSchema = financialSchema.and(extraSchema);
 type CombinedData = z.infer<typeof combinedSchema>;
@@ -33,13 +35,19 @@ export default function Step5_FinancialExtraForm() {
 
   const feeCategory = watch("feeCategory");
 
+  
+  const onSubmitError = (errors: any) => {
+    console.error("Validation Errors:", errors);
+    toast.error("all field is required");
+  };
+
   const onSubmit = (formData: CombinedData) => {
     updateData({ ...formData, interests, awards });
     nextStep();
   };
 
   return (
-    <form id="step-5-form" onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+    <form id="step-5-form" onSubmit={handleSubmit(onSubmit,onSubmitError)} className="space-y-8">
       <h2 className="text-2xl font-semibold mb-6">5. Financial & Extra Details</h2>
 
       <div className="bg-green-50 p-6 rounded-lg">

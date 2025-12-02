@@ -12,84 +12,69 @@ import { Button } from "../ui/Button";
 import { faculties, programs } from "@/schema/data";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Console } from "console";
+
 
 export default function Step4_AcademicForm() {
   const { data, updateData, nextStep } = useFormStore();
 
-  const [qualifications, setQualifications] = useState<any[]>([]);
-
-  // Load previous qualifications safely
-  useEffect(() => {
-    const prev = (data as any)?.previousQualifications;
-    if (Array.isArray(prev) && prev.length > 0) {
-      setQualifications(prev);
-    } else {
-      setQualifications([
-        { level: "", board: "", institution: "", passedYear: "", division: "", marksheet: null }
-      ]);
-    }
-  }, [data]);
-
   const {
+    control,
     register,
     handleSubmit,
     setValue,
     watch,
     getValues,
-    trigger,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<AcademicData>({
     resolver: zodResolver(academicSchema),
     mode: "onChange", // Real-time validation
-    defaultValues: (data as AcademicData) || {},
+    defaultValues: {
+      ...(data as AcademicData),
+      previousQualifications:
+        Array.isArray((data as any)?.previousQualifications) &&
+        (data as any).previousQualifications.length > 0
+          ? (data as any).previousQualifications
+          : [{ level: "", board: "", institution: "", passedYear: "", division: "", marksheet: null }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "previousQualifications",
   });
 
   const faculty = watch("current.faculty") || "";
 
-const onSubmitError = async() =>
-{
-
-}
+  const onSubmitError = (errors: any) => {
+    console.error("Validation Errors:", errors);
+    toast.error("all field is required");
+  };
 
   const onSubmit = async () => {
-    // const valid = await trigger(); // Manually trigger validation
-
-    // if (!valid) {
-    //   toast.error("कृपया सभी जरूरी (*) फील्ड्स सही से भरें");
-    //   return;
-    // }
-
-    console.log("heeoo")
-
+    console.log("Form submitted successfully!");
     const currentValues = getValues();
 
-    const finalData = {
-      ...currentValues,
-      previousQualifications: qualifications, // includes marksheet files
-    };
-
-    updateData(finalData);
+    // With useFieldArray, getValues() now correctly contains the previousQualifications
+    updateData(currentValues);
     toast.success("Step 4 saved successfully!");
     nextStep();
   };
 
   const addQualification = () => {
-    setQualifications([
-      ...qualifications,
-      { level: "", board: "", institution: "", passedYear: "", division: "", marksheet: null }
-    ]);
+    append({ level: "", board: "", institution: "", passedYear: "", division: "", marksheet: null });
   };
 
   const removeQualification = (index: number) => {
-    setQualifications(qualifications.filter((_, i) => i !== index));
+    // Prevent removing the last qualification row
+    if (fields.length > 1) {
+      remove(index);
+    } else {
+      toast.error("At least one qualification is required.");
+    }
   };
 
   const handleMarksheetUpload = (index: number, file: File | null) => {
-    setValue(`previousQualifications.${index}.marksheet` as any, file);
-    const updated = [...qualifications];
-    updated[index].marksheet = file;
-    setQualifications(updated);
+    setValue(`previousQualifications.${index}.marksheet`, file as any);
   };
 
   return (
@@ -130,9 +115,9 @@ const onSubmitError = async() =>
       {/* Previous Qualifications */}
       <div className="space-y-4">
         <h3 className="font-bold text-lg">Previous Academic History</h3>
-        {qualifications.map((_, index) => (
-          <div key={index} className="border border-gray-300 p-6 rounded-lg relative">
-            {qualifications.length > 1 && (
+        {fields.map((field, index) => (
+          <div key={field.id} className="border border-gray-300 p-6 rounded-lg relative">
+            {fields.length > 1 && (
               <button
                 type="button"
                 onClick={() => removeQualification(index)}
@@ -144,27 +129,27 @@ const onSubmitError = async() =>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
                 label="Qualification (e.g. SEE, +2) *"
-                {...register(`previousQualifications.${index}.level` as any)}
+                {...register(`previousQualifications.${index}.level`)}
                 error={errors.previousQualifications?.[index]?.level?.message}
               />
               <Input
                 label="Board/University *"
-                {...register(`previousQualifications.${index}.board` as any)}
+                {...register(`previousQualifications.${index}.board`)}
                 error={errors.previousQualifications?.[index]?.board?.message}
               />
               <Input
                 label="Institution Name *"
-                {...register(`previousQualifications.${index}.institution` as any)}
+                {...register(`previousQualifications.${index}.institution`)}
                 error={errors.previousQualifications?.[index]?.institution?.message}
               />
               <Input
                 label="Passed Year *"
-                {...register(`previousQualifications.${index}.passedYear` as any)}
+                {...register(`previousQualifications.${index}.passedYear`)}
                 error={errors.previousQualifications?.[index]?.passedYear?.message}
               />
               <Input
                 label="Division/GPA *"
-                {...register(`previousQualifications.${index}.division` as any)}
+                {...register(`previousQualifications.${index}.division`)}
                 error={errors.previousQualifications?.[index]?.division?.message}
               />
               <FileUpload
